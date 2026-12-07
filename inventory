@@ -15,5 +15,5 @@ node4
 
 node5
 
-[webservers_children]
+[webservers:children]
 prod
