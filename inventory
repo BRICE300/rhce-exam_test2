@@ -7,3 +7,13 @@ node1
 node2
 
 [prod]
+
+node3
+node4
+
+[balancers]
+
+node5
+
+[webservers_children]
+prod
