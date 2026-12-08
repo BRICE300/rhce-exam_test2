@@ -1,0 +1,14 @@
+---
+- name: balancer role
+  hosts: balancers
+  become: true
+  roles:
+
+    - balancers
+
+
+- name: phpinfo rolees
+  hosts: webservers
+  become: true
+  roles:
+    - phpinfo
