@@ -1,0 +1,42 @@
+---
+- name: install package
+  hosts: test
+  become: true
+
+  tasks:
+    - name: Install the latest version of vsftpd and MariaDB
+      ansible.builtin.dnf:
+        name: "{{ item }}"
+        state: present
+
+      loop: 
+        - vsftpd
+        - mariadb-server
+
+
+- name: install package
+  hosts: test
+  become: true
+    
+  tasks:
+
+    - name: Install the Development tools package group
+      ansible.builtin.dnf:
+        name: '@Development tools'
+        state: present
+
+- name: install package
+  hosts: dev
+  become: true
+
+  tasks:
+
+    - name: Upgrade all packages
+      ansible.builtin.dnf:
+        name: "*"
+        state: latest
+
+
+
+
+
