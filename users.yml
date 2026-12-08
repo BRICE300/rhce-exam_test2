@@ -1,0 +1,51 @@
+---
+- name: create users
+  hosts: dev,test
+  become: true
+
+  vars_files:
+    - user_list.yml
+    - locker.yml
+
+  tasks:
+    
+    - name: create opsdev group
+      ansible.builtin.group:
+        name: opsdev
+        state: present
+
+    - name: create users and group
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        state: present
+        group: opsdev
+        password: "{{pw_developer | password_hash('sha512')}}"
+      loop: "{{ users }}"
+      when: item.job == "developer"
+
+- name: create users
+  hosts: prod
+  become: true
+    
+  vars_files:
+    - user_list.yml
+    - locker.yml
+
+  tasks:
+    
+    - name: create opsdev group
+      ansible.builtin.group:
+        name: opsmgr
+        state: present
+
+    - name: create users and group
+      ansible.builtin.user:
+        name: "{{ item.name }}"
+        state: present
+        group: opsmgr
+        password: "{{pw_manager | password_hash('sha512')}}"
+      loop: "{{ users }}"
+      when: item.job == 'manager'
+
+    
+
