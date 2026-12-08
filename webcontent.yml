@@ -1,0 +1,46 @@
+---
+- name: webcontent
+  hosts: webservers
+  become: true
+  tasks:
+
+    - name: Ensure group dev  exists
+      ansible.builtin.group:
+        name: dev
+        state: present
+
+
+    - name: Give insecure permissions to an existing file
+      ansible.builtin.file:
+        path: /webdev
+        state: directory
+        group: dev
+        mode: '2775'
+        setype: httpd_sys_content_t
+
+
+    - name: Create a symbolic link
+      ansible.builtin.file:
+        src: /webdev
+        dest: /var/www/html/webdev
+        state: link
+        setype: httpd_sys_content_t
+
+    - name: Copy using inline content
+      ansible.builtin.copy:
+        content: 'Development'
+        dest: /webdev/index.html
+        setype: httpd_sys_content_t
+
+    - name: Permanently enable http service, also enable it immediately if possible
+      ansible.posix.firewalld:
+        service: http
+        state: enabled
+        permanent: true
+        immediate: true
+
+
+
+
+
+
