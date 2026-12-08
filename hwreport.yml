@@ -1,0 +1,31 @@
+---
+- name: collect hardware report 
+  hosts: all
+  become: true
+  tasks:
+
+
+    - name: Copy hwreport.txt to different node
+      ansible.builtin.copy:
+        src: /home/rhce/rhce-lab2/hwreport.txt 
+        dest: /root
+
+    - name: Replace between the expressions (requires Ansible >= 2.4)
+      ansible.builtin.replace:
+        path: /root/hwreport.txt
+        regexp: "{{ item.oldvalue }}"
+        replace: "{{ item.newvalue }}"
+
+      loop:
+        - oldvalue: "inventoryhostname"
+          newvalue: "{{ ansible_hostname | default ('NONE') }}"
+        - oldvalue: "memory_in_MB"
+          newvalue: "{{ ansible_memtotal_mb | default ('NONE') }}"
+        - oldvalue: "BIOS_version"
+          newvalue: "{{ ansible_bios_version | default ('NONE') }}"
+        - oldvalue: "disk_sda_size"
+          newvalue: "{{ ansible_divices.sda.size | default ('NONE') }}"
+        - oldvalue: "disk_sdb_size"
+          newvalue: "{{ ansible_divices.sdb.size | default ('NONE') }}"
+
+
