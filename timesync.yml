@@ -1,0 +1,10 @@
+---
+- name: Manage timesync on servers
+  hosts: all
+  become: true
+  vars:
+    timesync_ntp_servers:
+      - hostname: control-node
+        iburst: true
+  roles:
+    - rhel-system-roles.timesync
