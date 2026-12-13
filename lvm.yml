@@ -1,0 +1,58 @@
+---
+- name:  create a lvm
+  hosts: node1
+  become: true
+
+  tasks:
+
+    - name: check if the vg existe
+      ansible.builtin.debug:
+        msg: "no second disk available"
+      when: "'sdb' not in  ansible_devices"
+
+    - name: End the play for hosts that run CentOS
+      ansible.builtin.meta: end_host
+      when: "'sdb' not in ansible_devices"
+
+
+    - name: Install the latest version of Apache
+      ansible.builtin.dnf:
+        name: lvm2
+        state: present
+
+    - name: Create a volume group on top of /dev/sda1 with physical extent size = 32MB
+      community.general.lvg:
+        vg: vg_data
+        pvs: /dev/sdb
+  
+    - block:
+
+        - name: Create a logical volume of 512m
+          community.general.lvol:
+            vg: vg_data
+            lv: lvm_data
+            size: 6g
+
+      rescue: 
+        - name: debug failure
+          ansible.builtin.debug:
+            msg: " disk space lack "
+
+        - name: Create a logical volume of 512m
+          community.general.lvol:
+            vg: vg_data
+            lv: lvm_data
+            size: 1g
+
+    - name: Create a ext2 filesystem on /dev/sdb1
+      community.general.filesystem:
+          fstype: ext2
+          dev: /dev/vg_data/lvm_data
+
+
+
+
+
+
+
+
