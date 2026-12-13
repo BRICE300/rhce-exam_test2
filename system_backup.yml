@@ -13,5 +13,7 @@
         dest: /var/tmp/ssh_backup.tar.gz
         format: gz
         force_archive: true
+        owner: root
+        group: root
         mode: '0600'
 
