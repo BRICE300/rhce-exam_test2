@@ -1,0 +1,17 @@
+---
+- name: create a archive
+  hosts: all
+  become: true
+
+
+  tasks:
+
+
+    - name: Create a tar.gz archive of a single file.
+      community.general.archive:
+        path: /etc/ssh
+        dest: /var/tmp/ssh_backup.tar.gz
+        format: gz
+        force_archive: true
+        mode: '0600'
+
