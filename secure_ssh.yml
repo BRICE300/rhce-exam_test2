@@ -1,0 +1,27 @@
+---
+- name: secure ssh
+  hosts: all
+  become: true
+
+  tasks:
+
+
+    - name: Disable x11 forwarding
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?X11Forwarding\s+'
+        line: " X11Forwarding no"
+      notify: Restart SSH
+
+
+  handlers:
+
+
+    - name: Restart SSH
+      ansible.builtin.service:
+        name: sshd
+        state: restarted
+
+
+
+
