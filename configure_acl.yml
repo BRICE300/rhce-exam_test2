@@ -1,0 +1,39 @@
+---
+- name: configure acl
+  hosts: node1
+  become: true
+
+  tasks:
+
+    - name: Touch the same file, but add/remove some permissions
+      ansible.builtin.file:
+        path: /var/www/html/secret.html
+        state: touch
+        mode: '0600'
+
+
+    - name: Sets default ACL for a user
+      ansible.posix.acl:
+        path: /var/www/html/secret.html
+        entity: "{{ item }}"
+        etype: user
+        permissions: rw
+        state: present
+      loop: 
+        - apache
+        - devops
+
+
+    - name: Sets default ACL to the parent directory
+      ansible.posix.acl:
+        path: /var/www/html/
+        entity: "{{ item }}"
+        etype: user
+        permissions: rw
+        default: true
+        state: present
+      loop:
+        - apache
+        - devops
+ 
+
