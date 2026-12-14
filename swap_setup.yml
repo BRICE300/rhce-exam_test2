@@ -1,0 +1,48 @@
+---
+- name: create a swap
+  hosts: node2
+  become: true
+
+
+  tasks: 
+
+    - name: Create a volume group on top of /dev/sdb
+      community.general.lvg:
+        vg: vg_swap
+        pvs: /dev/sdb
+
+
+    - name: Create a logical volume of 512mb.
+      community.general.lvol:
+        vg: vg_swap
+        lv: lv_swap
+        size: 512M
+  
+
+    - name: Create a swap filesystem on /dev/sdb
+      community.general.filesystem:
+        fstype: swap
+        dev: /dev/vg_swap/lv_swap
+
+
+    - name: Mount up the swap
+      ansible.posix.mount:
+        path: none
+        src: /dev/vg_swap/lv_swap
+        fstype: swap
+        opts: defaults
+        state: present
+
+    - name: activate the swap
+      ansible.builtin.command:
+        cmd: swapon -a
+      changed_when: false
+
+
+
+
+
+
+
+
+
