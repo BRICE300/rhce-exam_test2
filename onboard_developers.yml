@@ -1,0 +1,35 @@
+---
+- name: create user and group
+  hosts: all
+  become: true
+  vars:
+    - password_user: redhat
+
+
+  tasks:
+
+    - name: create groupe developers
+      ansible.builtin.group:
+        name: developers
+        state: present
+
+    - name: Add the users
+      ansible.builtin.user:
+        name: "{{ item }}"
+        groups: developers
+        append: yes
+        password: "{{ password_user | password_hash ('sha512')}}"
+      loop:
+        - dev_a
+        - dev_b
+        - dev_c
+
+    - name: set passwod change of first login
+      ansible.builtin.command:
+        cmd: chage -d 0 {{ item }}
+
+      loop:
+        - dev_a
+        - dev_b
+        - dev_c
+
